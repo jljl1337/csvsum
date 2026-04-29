@@ -10,12 +10,22 @@ import (
 )
 
 func main() {
-	if len(os.Args) < 2 {
+	var verbose bool
+	var filename string
+
+	for _, arg := range os.Args[1:] {
+		if arg == "-v" {
+			verbose = true
+		} else if !strings.HasPrefix(arg, "-") && filename == "" {
+			filename = arg
+		}
+	}
+
+	if filename == "" {
 		fmt.Fprintln(os.Stderr, "Error: missing CSV filename argument")
-		fmt.Fprintln(os.Stderr, "Usage: csvsum <filename>")
+		fmt.Fprintln(os.Stderr, "Usage: csvsum [-v] <filename>")
 		os.Exit(1)
 	}
-	filename := os.Args[1]
 
 	// Open the file
 	file, err := os.Open(filename)
@@ -84,7 +94,9 @@ func main() {
 			continue
 		}
 
-		fmt.Printf("Row %d: amount = %.2f, total so far = %.2f\n", rowNum+1, amount, total+amount)
+		if verbose {
+			fmt.Printf("Row %d: amount = %.2f, total so far = %.2f\n", rowNum+1, amount, total+amount)
+		}
 
 		total += amount
 	}

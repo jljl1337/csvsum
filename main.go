@@ -1,7 +1,6 @@
 package main
 
 import (
-	"bufio"
 	"encoding/csv"
 	"fmt"
 	"io"
@@ -11,15 +10,12 @@ import (
 )
 
 func main() {
-	// Prompt user for filename
-	reader := bufio.NewReader(os.Stdin)
-	fmt.Print("Enter CSV filename: ")
-	filename, err := reader.ReadString('\n')
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "Error reading input: %v\n", err)
+	if len(os.Args) < 2 {
+		fmt.Fprintln(os.Stderr, "Error: missing CSV filename argument")
+		fmt.Fprintln(os.Stderr, "Usage: csvsum <filename>")
 		os.Exit(1)
 	}
-	filename = strings.TrimSpace(filename)
+	filename := os.Args[1]
 
 	// Open the file
 	file, err := os.Open(filename)
